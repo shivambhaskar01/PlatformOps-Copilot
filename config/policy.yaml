@@ -1,0 +1,140 @@
+# Guardrails for every MCP tool invocation.
+#
+# Enforcement order (fail closed at the first deny):
+#   1. mode          - read_only refuses all mutating tools outright
+#   2. tool allowlist- unknown tool name -> deny
+#   3. argument rules - namespace/repo/ref/workspace allowlists, value bounds
+#   4. approval      - mutating tools need a valid approval token
+#   5. rate limit    - per-tool sliding window
+#   6. dry run       - mutations execute with --dry-run unless explicitly confirmed
+# Every decision (allow or deny) is appended to the hash-chained audit log.
+
+default_mode: read_only        # read_only | guarded | break_glass
+
+approval:
+  token_env: COPILOT_APPROVAL_TOKEN
+  # Tools classified "mutating" always require the token, even in break_glass.
+  require_reason: true
+  min_reason_length: 12
+  # Free-text reason must reference a ticket/incident id.
+  reason_must_match: "(INC|CHG|JIRA|OPS)-[0-9]+"
+
+rate_limits:
+  window_seconds: 60
+  per_tool: 10
+  per_session: 40
+
+redaction:
+  enabled: true
+  # Applied to every tool output and every LLM prompt before it leaves the process.
+  patterns:
+    - name: aws_access_key_id
+      regex: "(?<![A-Z0-9])(AKIA|ASIA)[0-9A-Z]{16}(?![A-Z0-9])"
+    - name: aws_secret_access_key
+      regex: "(?i)aws_secret_access_key\\s*[:=]\\s*['\"]?[A-Za-z0-9/+=]{40}"
+    - name: bearer_token
+      regex: "(?i)bearer\\s+[A-Za-z0-9\\-._~+/]{20,}=*"
+    - name: github_token
+      regex: "gh[pousr]_[A-Za-z0-9]{20,}"
+    - name: jwt
+      regex: "eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}"
+    - name: private_key_block
+      regex: "-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----[\\s\\S]*?-----END (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"
+    - name: password_assignment
+      regex: "(?i)(password|passwd|secret|token)\\s*[:=]\\s*['\"]?[^\\s'\"]{8,}"
+    - name: url_basic_auth
+      regex: "[a-zA-Z][a-zA-Z0-9+.-]*://[^/\\s:@]+:[^/\\s:@]+@"
+    - name: k8s_secret_data
+      regex: "(?m)^\\s{2,}[A-Za-z0-9._-]+:\\s[A-Za-z0-9+/]{24,}={0,2}\\s*$"
+
+tools:
+  # ---------------------------------------------------------------- knowledge
+  kb_search:
+    classification: read_only
+    description: Hybrid BM25 + vector search over runbooks, RCAs and reference docs.
+  kb_answer:
+    classification: read_only
+    description: Grounded answer with citations. Never invents remediation steps.
+  kb_list_runbooks:
+    classification: read_only
+
+  # --------------------------------------------------------------- kubernetes
+  k8s_get_pods:
+    classification: read_only
+  k8s_describe_pod:
+    classification: read_only
+  k8s_pod_logs:
+    classification: read_only
+    max_lines: 500
+  k8s_events:
+    classification: read_only
+  k8s_top_pods:
+    classification: read_only
+  k8s_deployment_health:
+    classification: read_only
+  k8s_rollout_restart:
+    classification: mutating
+    dry_run_default: true
+  k8s_scale_deployment:
+    classification: mutating
+    dry_run_default: true
+    max_replicas: 10
+    min_replicas: 1
+
+  # ---------------------------------------------------------------- terraform
+  tf_fmt_check:
+    classification: read_only
+  tf_validate:
+    classification: read_only
+  tf_plan_summary:
+    classification: read_only
+  tf_policy_check:
+    classification: read_only
+  tf_apply:
+    classification: forbidden
+    reason: "Applies are owned by the pipeline, never by an agent. Raise a CHG instead."
+  tf_destroy:
+    classification: forbidden
+    reason: "Destructive and irreversible. Blocked unconditionally."
+
+  # --------------------------------------------------------------------- CI/CD
+  cicd_list_workflows:
+    classification: read_only
+  cicd_run_status:
+    classification: read_only
+  cicd_trigger_workflow:
+    classification: mutating
+    dry_run_default: true
+  cicd_rollback_release:
+    classification: mutating
+    dry_run_default: true
+
+kubernetes:
+  allowed_namespaces: [default, platform, payments, checkout, observability, ingress]
+  denied_namespaces: [kube-system, kube-public, kube-node-lease, cert-manager, vault]
+  # Resource name pattern accepted for deployments/pods.
+  name_pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+  forbidden_name_substrings: ["prod-db", "etcd", "vault"]
+
+terraform:
+  allowed_workspaces: [dev, staging]
+  denied_workspaces: [prod, production]
+  # Plans containing these change types are flagged as high risk in the summary.
+  high_risk_resource_types:
+    - aws_db_instance
+    - aws_rds_cluster
+    - aws_s3_bucket
+    - aws_iam_policy
+    - aws_iam_role_policy_attachment
+    - aws_security_group_rule
+    - aws_eks_cluster
+  max_destroy_count: 0
+
+cicd:
+  provider: github
+  allowed_repos:
+    - "shivambhaskar01/*"
+  allowed_workflows: [ci.yml, deploy-staging.yml, rollback.yml, integration-tests.yml]
+  allowed_refs: ["main", "release/*", "hotfix/*"]
+  denied_environments: [production]
+  production_requires_break_glass: true

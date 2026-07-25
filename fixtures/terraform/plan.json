@@ -1,0 +1,81 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.5",
+  "resource_changes": [
+    {
+      "address": "module.eks.aws_eks_node_group.workers",
+      "mode": "managed",
+      "type": "aws_eks_node_group",
+      "name": "workers",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["update"],
+        "before": {"scaling_config": [{"desired_size": 6, "max_size": 12, "min_size": 3}]},
+        "after": {"scaling_config": [{"desired_size": 9, "max_size": 12, "min_size": 3}]}
+      }
+    },
+    {
+      "address": "aws_security_group_rule.payments_db_ingress",
+      "mode": "managed",
+      "type": "aws_security_group_rule",
+      "name": "payments_db_ingress",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "type": "ingress",
+          "protocol": "tcp",
+          "from_port": 5432,
+          "to_port": 5432,
+          "cidr_blocks": ["0.0.0.0/0"],
+          "security_group_id": "sg-0payments"
+        }
+      }
+    },
+    {
+      "address": "aws_db_instance.payments",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "payments",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["delete", "create"],
+        "before": {
+          "instance_class": "db.r6g.large",
+          "deletion_protection": true,
+          "engine": "postgres"
+        },
+        "after": {
+          "instance_class": "db.r6g.xlarge",
+          "deletion_protection": false,
+          "engine": "postgres"
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket.artifacts",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "artifacts",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["no-op"],
+        "before": {"bucket": "platform-artifacts"},
+        "after": {"bucket": "platform-artifacts"}
+      }
+    },
+    {
+      "address": "kubernetes_config_map.payments_limits",
+      "mode": "managed",
+      "type": "kubernetes_config_map",
+      "name": "payments_limits",
+      "provider_name": "registry.terraform.io/hashicorp/kubernetes",
+      "change": {
+        "actions": ["update"],
+        "before": {"data": {"memory_limit": "768Mi"}},
+        "after": {"data": {"memory_limit": "1280Mi"}}
+      }
+    }
+  ]
+}

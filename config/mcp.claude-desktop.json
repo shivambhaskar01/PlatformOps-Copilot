@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "platform-ops-knowledge": {
+      "command": "python",
+      "args": ["-m", "copilot.mcp_servers.knowledge"],
+      "env": {
+        "COPILOT_HOME": "REPLACE_WITH_ABSOLUTE_REPO_PATH",
+        "COPILOT_MODE": "read_only",
+        "COPILOT_SIMULATE": "1",
+        "COPILOT_OFFLINE": "1"
+      }
+    },
+    "platform-ops-kubernetes": {
+      "command": "python",
+      "args": ["-m", "copilot.mcp_servers.kubernetes_server"],
+      "env": {
+        "COPILOT_HOME": "REPLACE_WITH_ABSOLUTE_REPO_PATH",
+        "COPILOT_MODE": "read_only",
+        "COPILOT_SIMULATE": "1"
+      }
+    },
+    "platform-ops-terraform": {
+      "command": "python",
+      "args": ["-m", "copilot.mcp_servers.terraform_server"],
+      "env": {
+        "COPILOT_HOME": "REPLACE_WITH_ABSOLUTE_REPO_PATH",
+        "COPILOT_SIMULATE": "1"
+      }
+    },
+    "platform-ops-cicd": {
+      "command": "python",
+      "args": ["-m", "copilot.mcp_servers.cicd_server"],
+      "env": {
+        "COPILOT_HOME": "REPLACE_WITH_ABSOLUTE_REPO_PATH",
+        "COPILOT_SIMULATE": "1",
+        "COPILOT_CICD_REPO": "shivambhaskar01/Platform-Ops-Copilot"
+      }
+    }
+  }
+}

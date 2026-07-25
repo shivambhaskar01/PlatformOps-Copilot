@@ -1,0 +1,109 @@
+# Golden questions for the retrieval evaluation harness.
+# expected_paths are matched as suffixes against chunk.source_path.
+# expected_doc_ids are matched against the slugified document id.
+# A question scores a hit@k when any of its expectations appear in the top-k.
+
+questions:
+  - id: oom-exact
+    question: "payments-api pods are OOMKilled with exit code 137 and CrashLoopBackOff"
+    expected_paths:
+      - corpus/runbooks/payments-api-oom.md
+    expected_doc_ids:
+      - corpus-runbooks-payments-api-oom
+    tags: [lexical, incident]
+    notes: "Exact identifier query — BM25 should dominate."
+
+  - id: oom-paraphrase
+    question: "payments service keeps dying after running out of memory during cache warm"
+    expected_paths:
+      - corpus/runbooks/payments-api-oom.md
+      - corpus/rcas/2024-11-payments-api-oom.md
+    tags: [semantic, incident]
+    notes: "Paraphrase — dense retrieval should help; hybrid should win."
+
+  - id: oom-rca
+    question: "what was the root cause of the November payments-api outage"
+    expected_paths:
+      - corpus/rcas/2024-11-payments-api-oom.md
+    tags: [rca]
+    notes: "Should prefer the RCA over the runbook."
+
+  - id: ingress-502
+    question: "ingress returning 502 and Endpoints are empty after a label rename"
+    expected_paths:
+      - corpus/runbooks/ingress-5xx.md
+      - corpus/rcas/2024-09-ingress-selector-drift.md
+    tags: [lexical, networking]
+
+  - id: cpu-throttle
+    question: "checkout p99 latency is high but HPA is not scaling and pods show CFS throttling"
+    expected_paths:
+      - corpus/runbooks/node-cpu-throttling.md
+      - corpus/rcas/2024-10-checkout-cpu-throttle.md
+    tags: [semantic]
+
+  - id: imagepull
+    question: "pods stuck in ImagePullBackOff with manifest unknown after registry GC"
+    expected_paths:
+      - corpus/runbooks/imagepullbackoff.md
+      - corpus/rcas/2024-07-imagepull-gc.md
+    tags: [lexical]
+
+  - id: tf-world-open
+    question: "terraform plan opens 0.0.0.0/0 on the database security group"
+    expected_paths:
+      - corpus/runbooks/terraform-plan-review.md
+      - corpus/rcas/2024-11-tf-world-open-sg.md
+      - corpus/reference/mcp-guardrails.md
+    tags: [security, terraform]
+
+  - id: change-mgmt
+    question: "who is allowed to apply terraform to production and what approvals are required"
+    expected_paths:
+      - corpus/reference/change-management.md
+      - corpus/runbooks/terraform-plan-review.md
+    tags: [process]
+
+  - id: memory-guidance
+    question: "what memory headroom should we leave above the working set for Go services"
+    expected_paths:
+      - corpus/reference/memory-limits.md
+    tags: [reference]
+
+  - id: hpa-metrics
+    question: "HPA shows FailedGetResourceMetric and replicas are stuck at minimum"
+    expected_paths:
+      - corpus/runbooks/hpa-not-scaling.md
+    tags: [lexical]
+
+  - id: secret-rotation
+    question: "services returning 401 after a scheduled credential rotation"
+    expected_paths:
+      - corpus/runbooks/secret-rotation-outage.md
+    tags: [security]
+
+  - id: pending-pods
+    question: "pods are Pending with FailedScheduling Insufficient memory"
+    expected_paths:
+      - corpus/runbooks/pending-pods.md
+    tags: [lexical]
+
+  - id: ci-failure
+    question: "deploy staging workflow failed and I need to decide between re-run and rollback"
+    expected_paths:
+      - corpus/runbooks/ci-pipeline-failure.md
+    tags: [cicd]
+
+  - id: mttr-repeat
+    question: "we saw another payments-api OOM this year; what detection gap did the original RCA call out"
+    expected_paths:
+      - corpus/rcas/2024-11-payments-api-oom.md
+      - corpus/incidents/incident-history.csv
+    tags: [rca, mttr]
+
+  - id: agent-guardrails
+    question: "can an MCP agent run terraform apply in production"
+    expected_paths:
+      - corpus/reference/mcp-guardrails.md
+      - corpus/reference/change-management.md
+    tags: [security, mcp]

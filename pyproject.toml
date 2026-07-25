@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "platform-ops-copilot"
+version = "0.1.0"
+description = "Agentic platform-operations copilot: hybrid RAG over runbooks/RCAs plus policy-guarded MCP servers for Kubernetes, Terraform and CI/CD."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shivam Bhaskar" }]
+keywords = ["mcp", "rag", "devops", "sre", "kubernetes", "terraform", "llm"]
+
+dependencies = [
+  "pyyaml>=6.0",
+  "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2.0"]
+vector = ["chromadb>=0.5.0"]
+embeddings = ["sentence-transformers>=3.0.0"]
+docs = ["pypdf>=4.2.0", "python-docx>=1.1.0"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.5.0"]
+all = [
+  "mcp>=1.2.0",
+  "chromadb>=0.5.0",
+  "sentence-transformers>=3.0.0",
+  "pypdf>=4.2.0",
+  "python-docx>=1.1.0",
+]
+
+[project.scripts]
+copilot = "copilot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]

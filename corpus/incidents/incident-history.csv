@@ -1,0 +1,8 @@
+incident_id,service,namespace,signature,severity,started_at,mitigated_at,mttr_minutes,summary,runbook,rca
+INC-2041,payments-api,payments,OOMKilled,Sev-1,2024-11-18T02:33:00Z,2024-11-18T03:22:00Z,49,CrashLoop after cache expansion and memory-limit reduction,corpus/runbooks/payments-api-oom.md,corpus/rcas/2024-11-payments-api-oom.md
+INC-1877,checkout-web,platform,502,Sev-2,2024-09-03T14:06:00Z,2024-09-03T14:28:00Z,22,Ingress 502 from empty Endpoints after label rename,corpus/runbooks/ingress-5xx.md,corpus/rcas/2024-09-ingress-selector-drift.md
+INC-1932,checkout-web,checkout,CPU throttling,Sev-3,2024-10-12T16:10:00Z,2024-10-12T17:25:00Z,75,p99 latency from CFS throttling under campaign load,corpus/runbooks/node-cpu-throttling.md,corpus/rcas/2024-10-checkout-cpu-throttle.md
+INC-1760,payments-worker,payments,ImagePullBackOff,Sev-2,2024-07-22T09:14:00Z,2024-07-22T09:52:00Z,38,Registry GC deleted a tag still referenced by CronJob,corpus/runbooks/imagepullbackoff.md,corpus/rcas/2024-07-imagepull-gc.md
+INC-2015,payments-db,platform,world-open SG,Sev-1,2024-11-02T11:02:00Z,2024-11-02T11:11:00Z,9,Terraform placeholder CIDR 0.0.0.0/0 applied in staging,corpus/runbooks/terraform-plan-review.md,corpus/rcas/2024-11-tf-world-open-sg.md
+INC-1688,checkout-web,checkout,HPA stalled,Sev-3,2024-06-01T13:40:00Z,2024-06-01T14:05:00Z,25,HPA FailedGetResourceMetric during metrics-server outage,corpus/runbooks/hpa-not-scaling.md,
+INC-2110,payments-api,payments,OOMKilled,Sev-2,2025-01-09T01:12:00Z,2025-01-09T01:31:00Z,19,Repeat OOM signature caught by working-set alert; rolled back in 8m,corpus/runbooks/payments-api-oom.md,
