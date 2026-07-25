@@ -83,7 +83,7 @@ Point Cursor / Claude Desktop at the servers (stdio). Example Cursor `mcp.json`:
       "command": "python",
       "args": ["-m", "copilot.mcp_servers.knowledge"],
       "env": {
-        "COPILOT_HOME": "C:/Users/you/Documents/repo/Cypher",
+        "COPILOT_HOME": "<home_dir>",
         "COPILOT_MODE": "read_only",
         "COPILOT_SIMULATE": "1"
       }
@@ -92,7 +92,7 @@ Point Cursor / Claude Desktop at the servers (stdio). Example Cursor `mcp.json`:
       "command": "python",
       "args": ["-m", "copilot.mcp_servers.kubernetes_server"],
       "env": {
-        "COPILOT_HOME": "C:/Users/you/Documents/repo/Cypher",
+        "COPILOT_HOME": "<home_dir>",
         "COPILOT_MODE": "read_only",
         "COPILOT_SIMULATE": "1"
       }
@@ -100,12 +100,12 @@ Point Cursor / Claude Desktop at the servers (stdio). Example Cursor `mcp.json`:
     "platform-ops-terraform": {
       "command": "python",
       "args": ["-m", "copilot.mcp_servers.terraform_server"],
-      "env": { "COPILOT_HOME": "C:/Users/you/Documents/repo/Cypher", "COPILOT_SIMULATE": "1" }
+      "env": { "COPILOT_HOME": "<home_dir>", "COPILOT_SIMULATE": "1" }
     },
     "platform-ops-cicd": {
       "command": "python",
       "args": ["-m", "copilot.mcp_servers.cicd_server"],
-      "env": { "COPILOT_HOME": "C:/Users/you/Documents/repo/Cypher", "COPILOT_SIMULATE": "1" }
+      "env": { "COPILOT_HOME": "<home_dir>", "COPILOT_SIMULATE": "1" }
     }
   }
 }
