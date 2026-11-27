@@ -138,14 +138,12 @@ terraform/         illustrative module for the change-review demo
 fixtures/          deterministic plan + cluster state
 ```
 
-## Resume line this repo justifies
 
-> **Platform Ops Copilot (Agentic AI, MCP + RAG):** Extended Kubernetes Incident Copilot with hybrid RAG over runbooks and RCAs using BM25, ChromaDB, and reranking, plus MCP servers for Terraform checks, Kubernetes ops, and CI/CD triggers under audited guardrails to speed RCA and cut MTTR.
 
-| Claim | Evidence in this repo |
+| Tool | Evidence in this repo |
 | --- | --- |
 | Hybrid RAG over runbooks/RCAs | `corpus/`, `copilot.retrieval`, `copilot.rag` |
-| BM25 | `retrieval/bm25.py` (Okapi, from scratch) |
+| BM25 | `retrieval/bm25.py` (Okapi) |
 | ChromaDB | `retrieval/vector_store.py` (auto; numpy fallback) |
 | Reranking | `retrieval/rerank.py` |
 | MCP servers | `mcp_servers/*` (tools + resources + prompts) |
